@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Матрица: Перезагрузка сердца</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #000;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        #matrix-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .matrix-column {
+            position: absolute;
+            top: -50px;
+            width: 20px;
+            font-size: 22px;
+            text-align: center;
+            color: #00ff00;
+            text-shadow: 0 0 8px #00ff00;
+        }
+        
+        .matrix-char {
+            opacity: 0;
+            animation: fadeIn 0.1s forwards, fadeOut 0.5s forwards;
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 0.8; }
+        }
+        
+        @keyframes fadeOut {
+            0%, 70% { opacity: 0.8; }
+            100% { opacity: 0; }
+        }
+        
+        #heart-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            z-index: 2;
+            animation: heartAppear 2s forwards 8s;
+        }
+        
+        .heart {
+            position: relative;
+            width: 100px;
+            height: 90px;
+        }
+        
+        .heart:before,
+        .heart:after {
+            content: "";
+            position: absolute;
+            left: 50px;
+            top: 0;
+            width: 50px;
+            height: 80px;
+            background: #ff0055;
+            border-radius: 50px 50px 0 0;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+            box-shadow: 0 0 40px #ff0055, 0 0 80px #ff0055;
+        }
+        
+        .heart:after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+        
+        @keyframes heartAppear {
+            0% { 
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        #message {
+            position: absolute;
+            bottom: 50px;
+            width: 100%;
+            text-align: center;
+            color: #fff;
+            font-size: 24px;
+            opacity: 0;
+            z-index: 3;
+            animation: messageAppear 3s forwards 10s;
+            text-shadow: 0 0 10px #fff;
+        }
+        
+        @keyframes messageAppear {
+            to { opacity: 1; }
+        }
+        
+        #sound-control {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10;
+            color: #00ff00;
+            cursor: pointer;
+            font-size: 16px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 10px;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="matrix-container"></div>
+    <div id="heart-container">
+        <div class="heart"></div>
+    </div>
+    <div id="message">Добро пожаловать в Матрицу любви</div>
+    <div id="sound-control" onclick="toggleSound()">🔊 Звук ВКЛ</div>
+
+    <script>
+        // Функция для создания эффекта Matrix
+        function createMatrixEffect() {
+            const container = document.getElementById('matrix-container');
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$#@%&!?*';
+            const columns = Math.floor(window.innerWidth / 20);
+            
+            // Создаем колонки
+            for (let i = 0; i < columns; i++) {
+                const column = document.createElement('div');
+                column.className = 'matrix-column';
+                column.style.left = (i * 20) + 'px';
+                
+                // Случайная задержка для каждой колонки
+                column.style.animationDelay = Math.random() * 5 + 's';
+                
+                // Случайная скорость для каждой колонки
+                const speed = 2 + Math.random() * 5;
+                column.style.animationDuration = speed + 's';
+                
+                // Количество символов в колонке
+                const charCount = 20 + Math.floor(Math.random() * 20);
+                
+                // Заполняем колонку символами
+                for (let j = 0; j < charCount; j++) {
+                    const char = document.createElement('div');
+                    char.className = 'matrix-char';
+                    char.textContent = chars[Math.floor(Math.random() * chars.length)];
+                    
+                    // Случайная яркость для эффекта глубины
+                    const brightness = 20 + Math.floor(Math.random() * 80);
+                    char.style.filter = `brightness(${brightness}%)`;
+                    
+                    // Случайная задержка анимации
+                    char.style.animationDelay = (Math.random() * 2) + 's';
+                    
+                    column.appendChild(char);
+                }
+                
+                container.appendChild(column);
+            }
+            
+            // Обновляем позиции колонок при изменении размера окна
+            window.addEventListener('resize', function() {
+                const columns = document.querySelectorAll('.matrix-column');
+                const newColumnsCount = Math.floor(window.innerWidth / 20);
+                
+                // Удаляем лишние колонки или добавляем новые
+                if (columns.length > newColumnsCount) {
+                    for (let i = newColumnsCount; i < columns.length; i++) {
+                        container.removeChild(columns[i]);
+                    }
+                } else if (columns.length < newColumnsCount) {
+                    for (let i = columns.length; i < newColumnsCount; i++) {
+                        const column = document.createElement('div');
+                        column.className = 'matrix-column';
+                        column.style.left = (i * 20) + 'px';
+                        container.appendChild(column);
+                    }
+                }
+                
+                // Обновляем позиции
+                columns.forEach((column, index) => {
+                    column.style.left = (index * 20) + 'px';
+                });
+            });
+        }
+        
+        // Функция для воспроизведения звука
+        let soundEnabled = true;
+        function playMatrixSound() {
+            if (!soundEnabled) return;
+            
+            // Создаем звуковой контекст
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Создаем осциллятор
+            const oscillator = audioContext.createOscillator();
+            oscillator.type = 'sawtooth';
+            oscillator.frequency.setValueAtTime(100 + Math.random() * 500, audioContext.currentTime);
+            
+            // Создаем фильтр
+            const filter = audioContext.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(500, audioContext.currentTime);
+            
+            // Подключаем
+            oscillator.connect(filter);
+            filter.connect(audioContext.destination);
+            
+            // Запускаем и останавливаем
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+        
+        // Переключение звука
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-control').textContent = 
+                soundEnabled ? '🔊 Звук ВКЛ' : '🔇 Звук ВЫКЛ';
+        }
+        
+        // Инициализация при загрузке страницы
+        window.onload = function() {
+            createMatrixEffect();
+            
+            // Воспроизводим звуки периодически
+            setInterval(playMatrixSound, 100);
+            
+            // Добавляем обработчик клика для перезапуска анимации
+            document.body.addEventListener('click', function() {
+                const container = document.getElementById('matrix-container');
+                container.innerHTML = '';
+                createMatrixEffect();
+                
+                // Сбрасываем анимацию сердца и сообщения
+                const heart = document.getElementById('heart-container');
+                heart.style.animation = 'none';
+                void heart.offsetWidth; // Trigger reflow
+                heart.style.animation = 'heartAppear 2s forwards 8s';
+                
+                const message = document.getElementById('message');
+                message.style.animation = 'none';
+                void message.offsetWidth; // Trigger reflow
+                message.style.animation = 'messageAppear 3s forwards 10s';
+            });
+        };
+    </script>
+</body>
+</html>
